@@ -6,8 +6,16 @@
  * qualquer outro lugar onde mostramos erro pra o humano.
  */
 
+/**
+ * Remove o prefixo adicionado pelo Electron em erros de `ipcRenderer.invoke`,
+ * ex.: "Error invoking remote method 'scrape:iniciar': Error: ...".
+ */
+export function removerPrefixoIpc(msg: string): string {
+  return msg.replace(/^Error invoking remote method ['"][^'"]+['"]:\s*(?:Error:\s*)*/i, '');
+}
+
 export function mensagemAmigavel(err: unknown): string {
-  const raw = err instanceof Error ? err.message : String(err);
+  const raw = removerPrefixoIpc(err instanceof Error ? err.message : String(err));
   const lower = raw.toLowerCase();
 
   // --- Rede / conectividade ---
@@ -46,8 +54,16 @@ export function mensagemAmigavel(err: unknown): string {
   if (lower.includes('siaps') && lower.includes('travado')) {
     return 'O SIAPS está muito lento ou fora do ar. Tente de novo em alguns minutos.';
   }
+  const loginTimeout = raw.match(/login n[aã]o detectado em ([\d.,]+)\s*minutos?/i);
+  if (loginTimeout || lower.includes('login não detectado') || lower.includes('login nao detectado')) {
+    const tempo = loginTimeout ? ` (${loginTimeout[1]} min)` : '';
+    return `O tempo para fazer login no SIAPS esgotou${tempo}. Tente de novo e conclua o login na janela do Chrome.`;
+  }
 
   // --- Playwright (clicks / timeouts) ---
+  if (lower.includes('has been closed')) {
+    return 'A janela do Chrome foi fechada antes de terminar. Tente de novo e deixe ela aberta até o fim.';
+  }
   if (lower.includes('timeout') && lower.includes('click')) {
     return 'O SIAPS travou ao tentar carregar essa página. Tente de novo em alguns minutos.';
   }

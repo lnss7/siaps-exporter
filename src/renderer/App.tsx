@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Alert,
   AppBar,
   Box,
   Button,
@@ -36,7 +37,7 @@ import { ProgressView } from './components/ProgressView';
 import { ResultView } from './components/ResultView';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import { gerarMesesDisponiveis } from '../shared/meses';
-import { mensagemAmigavel } from '../shared/erros';
+import { mensagemAmigavel, removerPrefixoIpc } from '../shared/erros';
 import type { DeviceCodeEvent, DoneEvent, Mes, ProgressEvent, Setor } from '../shared/types';
 
 interface InfoUsuario {
@@ -73,6 +74,9 @@ export default function App() {
   const [mesesAtualizadoEm, setMesesAtualizadoEm] = useState<string | null>(null);
   const [faseDescoberta, setFaseDescoberta] = useState<FaseDescoberta>('idle');
   const [erroDescoberta, setErroDescoberta] = useState<string | null>(null);
+  const [erroExportacao, setErroExportacao] = useState<string | null>(null);
+  const execucaoIdRef = useRef(0);
+  const rodandoRef = useRef(false);
 
   const handleLogin = async () => {
     setLogando(true);
@@ -102,11 +106,14 @@ export default function App() {
   };
 
   const handleDeslogar = async () => {
+    execucaoIdRef.current++;
+    rodandoRef.current = false;
     await window.api.deslogar();
     setUsuario(null);
     setModo('setup');
     setProgresso(null);
     setResultado(null);
+    setErroExportacao(null);
   };
 
   useEffect(() => {
@@ -134,8 +141,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const offProg = window.api.onProgresso((evt) => setProgresso(evt));
+    const offProg = window.api.onProgresso((evt) => {
+      if (!rodandoRef.current) return;
+      setProgresso(evt);
+    });
     const offDone = window.api.onConcluido((evt) => {
+      if (!rodandoRef.current) return;
+      rodandoRef.current = false;
       setResultado(evt);
       setModo('concluido');
     });
@@ -185,6 +197,10 @@ export default function App() {
   );
 
   const exportar = async () => {
+    const idExecucao = ++execucaoIdRef.current;
+    rodandoRef.current = true;
+    setErroExportacao(null);
+
     const mesesEscolhidos = meses.filter((m) => mesesSelecionados.includes(m.label));
     const evtInicial: ProgressEvent = {
       jobs: [],
@@ -201,23 +217,35 @@ export default function App() {
       });
     } catch (err) {
       console.error('Erro no scrape:', err);
+      // Ignora erro de execução que a usuária já cancelou ou que foi substituída por outra.
+      if (execucaoIdRef.current !== idExecucao) return;
+      rodandoRef.current = false;
+      const msgSemPrefixo = removerPrefixoIpc(err instanceof Error ? err.message : String(err));
+      setErroExportacao(mensagemAmigavel(msgSemPrefixo));
+      voltar();
     }
   };
 
   const voltar = () => {
+    rodandoRef.current = false;
     setModo('setup');
     setProgresso(null);
     setResultado(null);
   };
 
   const voltarDeExecucao = async () => {
+    // Invalida a execução atual imediatamente pra ignorar erros tardios dela.
+    const idCancelado = ++execucaoIdRef.current;
+    rodandoRef.current = false;
     // Avisa o backend pra parar e fechar o browser; volta a UI na hora.
     try {
       await window.api.cancelarScrape();
     } catch (err) {
       console.error('Erro ao cancelar:', err);
     }
-    voltar();
+    if (execucaoIdRef.current === idCancelado) {
+      voltar();
+    }
   };
 
   const passoAtivo = modo === 'setup' ? 0 : modo === 'rodando' ? 1 : 2;
@@ -559,6 +587,16 @@ export default function App() {
                     nova no Google Sheets.
                   </Typography>
                 </Box>
+
+                {erroExportacao && (
+                  <Alert
+                    severity="error"
+                    onClose={() => setErroExportacao(null)}
+                    sx={{ mb: 3 }}
+                  >
+                    {erroExportacao}
+                  </Alert>
+                )}
 
                 <Box
                   sx={{

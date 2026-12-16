@@ -89,12 +89,14 @@ async function pedirLoginEMinimizar(
 
   console.log(`[orq] 🪟 Pedindo login do usuário (${motivo})...`);
   await restaurarJanela(handle);
+  if (cancelamentoSolicitado) return;
   await garantirLogin(handle.page, urlAlvo);
+  if (cancelamentoSolicitado) return;
 
   console.log('[orq] 👻 Login OK, minimizando janela...');
   await minimizarJanela(handle);
 
-  if (!mainWindow.isDestroyed()) {
+  if (!cancelamentoSolicitado && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send('scrape:login-confirmado');
   }
 }
@@ -135,19 +137,55 @@ export async function executarExportacao(
 
   console.log(`[orq] 🚀 ${jobs.length} job(s): ${refs.length} ref(s) × ${meses.length} mês(es)`);
 
-  // 1. Abre Chrome uma única vez e pede o login inicial
-  const handle = await abrirBrowser();
+  // 1. Abre Chrome uma única vez
+  let handle: BrowserHandle;
+  try {
+    handle = await abrirBrowser();
+  } catch (err) {
+    if (cancelamentoSolicitado) {
+      console.log('[orq] 🛑 Execução cancelada durante a abertura do navegador.');
+      return;
+    }
+    throw err;
+  }
   handleAtivo = handle;
-  await pedirLoginEMinimizar(handle, refs[0].url, mainWindow, 'inicial');
-
-  // 2. OAuth Google (uma única vez)
-  console.log('[orq] 🔑 Autenticando no Google...');
-  const oauth = await obterClienteOAuth();
 
   try {
+    // Se o usuário cancelou enquanto abrirBrowser() ainda estava abrindo
+    // (quando handleAtivo ainda era null), fecha o Chrome no finally e sai quieto.
+    if (cancelamentoSolicitado) {
+      console.log('[orq] 🛑 Execução cancelada logo após abrir o navegador.');
+      return;
+    }
+
+    // 2. Login inicial no SIAPS + OAuth Google (falhas aqui rejeitam o IPC,
+    //    exceto quando houve cancelamento solicitado pela UI)
+    let oauth: Awaited<ReturnType<typeof obterClienteOAuth>>;
+    try {
+      await pedirLoginEMinimizar(handle, refs[0].url, mainWindow, 'inicial');
+      if (cancelamentoSolicitado) {
+        console.log('[orq] 🛑 Execução cancelada durante o login inicial.');
+        return;
+      }
+
+      console.log('[orq] 🔑 Autenticando no Google...');
+      oauth = await obterClienteOAuth();
+      if (cancelamentoSolicitado) {
+        console.log('[orq] 🛑 Execução cancelada durante a autenticação Google.');
+        return;
+      }
+    } catch (err) {
+      if (cancelamentoSolicitado) {
+        console.log('[orq] 🛑 Execução cancelada antes do início dos downloads.');
+        return;
+      }
+      throw err;
+    }
+
     // 3. Loop pelos jobs com retry em caso de sessão expirada
+    let abortarRestantes = false;
     for (let i = 0; i < jobs.length; i++) {
-      if (cancelamentoSolicitado) break;
+      if (cancelamentoSolicitado || abortarRestantes) break;
       // Se a usuária fechou a janela mid-batch, não faz sentido continuar
       // executando (o UI já sumiu, não há pra onde mandar progresso).
       if (mainWindow.isDestroyed()) {
@@ -218,7 +256,29 @@ export async function executarExportacao(
           if (err instanceof SessaoSiapsExpirada && !jaTentouRelogin) {
             console.warn(`[orq] ⚠️  Sessão expirou em ${ref.nome}/${mes.label}. Pedindo login.`);
             jaTentouRelogin = true;
-            await pedirLoginEMinimizar(handle, ref.url, mainWindow, 'sessao-expirada');
+            try {
+              await pedirLoginEMinimizar(handle, ref.url, mainWindow, 'sessao-expirada');
+            } catch (reloginErr) {
+              if (cancelamentoSolicitado) break;
+              const msgRelogin =
+                reloginErr instanceof Error ? reloginErr.message : String(reloginErr);
+              console.error(
+                `[orq] ❌ Falha ao refazer login em ${ref.nome} / ${mes.label}:`,
+                msgRelogin,
+              );
+              job.status = 'erro';
+              job.erro = mensagemAmigavel(reloginErr);
+              for (let k = i + 1; k < jobs.length; k++) {
+                if (jobs[k].status === 'pendente') {
+                  jobs[k].status = 'erro';
+                  jobs[k].erro = 'Não executado porque o login no SIAPS não foi refeito.';
+                }
+              }
+              enviarProgresso(i);
+              abortarRestantes = true;
+              break;
+            }
+            if (cancelamentoSolicitado) break;
             continue; // tenta o mesmo job de novo
           }
 
@@ -251,7 +311,9 @@ export async function executarExportacao(
       }
     }
   } finally {
-    handleAtivo = null;
+    if (handleAtivo === handle) {
+      handleAtivo = null;
+    }
     await handle.context.close().catch(() => {});
   }
 

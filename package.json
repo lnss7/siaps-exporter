@@ -13,7 +13,9 @@
     "test:scraper": "tsx src/scraper/test.ts",
     "test:processor": "tsx src/processor/test.ts",
     "test:sheets": "tsx src/sheets/test.ts",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "gravar": "node --import tsx src/scraper/gravar.ts",
+    "test:gravador": "node --import tsx src/scraper/gravador.teste.ts"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
