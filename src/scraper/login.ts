@@ -8,6 +8,7 @@
  * Não armazena senha. Depende da sessão persistente no .chrome-profile/.
  */
 import { Page } from 'playwright';
+import { abrirCardRelatorios } from './download';
 
 const TIMEOUT_LOGIN_MS = 600_000; // 10 minutos pro humano logar
 // Raiz do SIAPS: se não estiver logada, o próprio SIAPS redireciona pro
@@ -41,7 +42,19 @@ export async function garantirLogin(page: Page, urlAlvo: string): Promise<void> 
   // (que vazam memória se acumulados em loop por minutos).
   const POLL_INTERVAL_MS = 3_000;
   const deadline = Date.now() + TIMEOUT_LOGIN_MS;
+  let naHomeDesde = 0;
   while (!paginaJaEstaNaUrl(page, urlAlvo)) {
+    // Logou e caiu na página inicial do SIAPS: clica em "Acessar Relatórios"
+    // por ela (se a pessoa não clicar antes).
+    if (page.url() === 'https://siaps.saude.gov.br/') {
+      naHomeDesde ||= Date.now();
+      if (Date.now() - naHomeDesde > 4_000) {
+        await abrirCardRelatorios(page).catch(() => {});
+        naHomeDesde = 0;
+      }
+    } else {
+      naHomeDesde = 0;
+    }
     if (Date.now() > deadline) {
       throw new Error(`Timeout: login não detectado em ${TIMEOUT_LOGIN_MS / 60_000} minutos`);
     }

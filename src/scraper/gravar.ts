@@ -20,7 +20,11 @@ async function abrirBrowserParaGravar() {
 }
 
 async function executar() {
-  const { values } = parseArgs({ options: { url: { type: 'string' } } });
+  const { values } = parseArgs({ options: {
+    url: { type: 'string' },
+    codigo: { type: 'boolean' },
+    prints: { type: 'boolean' },
+  } });
   const url = values.url ?? 'https://acesso-egestoraps.saude.gov.br/login';
   const { context, page } = await abrirBrowserParaGravar();
   const terminal = createInterface({ input: process.stdin, output: process.stdout });
@@ -48,7 +52,9 @@ async function executar() {
     const primeira = await linhas.next();
     if (primeira.done || parar) return;
 
-    gravacao = await iniciarGravacao(context, criarPastaGravacao());
+    gravacao = await iniciarGravacao(context, criarPastaGravacao(), 1500, {
+      codigo: values.codigo, printPorClique: values.prints,
+    });
     console.log('FASE 2 — Gravando. Digite um nome para iniciar um take, ENTER para salvar uma tela ou sair para encerrar.');
     console.log('Takes sugeridos:');
     console.log('1 caminho-ate-a-aba\n2 download-completo\n3 trocar-indicador\n4 trocar-mes\n5 trocar-ano\n6 trocar-tipo-de-equipe');

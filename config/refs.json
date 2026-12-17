@@ -2,80 +2,233 @@
   "setores": {
     "esf_eap": {
       "nome": "eSF e eAP",
-      "base_url": "https://siaps.saude.gov.br/componentes/qualidade/APS",
+      "base_url": "https://siaps.saude.gov.br/transferencia-arquivo",
       "referencias": [
-        { "id": 110, "nome": "Mais Acesso", "url": "https://siaps.saude.gov.br/componentes/qualidade/APS/110" },
-        { "id": 108, "nome": "Desenvolvimento Infantil", "url": "https://siaps.saude.gov.br/componentes/qualidade/APS/108" },
-        { "id": 107, "nome": "Gestação e Puerpério", "url": "https://siaps.saude.gov.br/componentes/qualidade/APS/107" },
-        { "id": 105, "nome": "Diabetes", "url": "https://siaps.saude.gov.br/componentes/qualidade/APS/105" },
-        { "id": 104, "nome": "Hipertensão", "url": "https://siaps.saude.gov.br/componentes/qualidade/APS/104" },
-        { "id": 106, "nome": "Pessoa Idosa", "url": "https://siaps.saude.gov.br/componentes/qualidade/APS/106" },
-        { "id": 109, "nome": "Prevenção do Câncer", "url": "https://siaps.saude.gov.br/componentes/qualidade/APS/109" }
+        {
+          "id": 110,
+          "nome": "Mais Acesso",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Mais Acesso à APS"
+        },
+        {
+          "id": 108,
+          "nome": "Desenvolvimento Infantil",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Cuidado no desenvolvimento infantil"
+        },
+        {
+          "id": 107,
+          "nome": "Gestação e Puerpério",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Cuidado na Gestação e Puerpério"
+        },
+        {
+          "id": 105,
+          "nome": "Diabetes",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Cuidado da pessoa com Diabetes"
+        },
+        {
+          "id": 104,
+          "nome": "Hipertensão",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Cuidado da pessoa com Hipertensão"
+        },
+        {
+          "id": 106,
+          "nome": "Pessoa Idosa",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Cuidado da pessoa idosa"
+        },
+        {
+          "id": 109,
+          "nome": "Prevenção do Câncer",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Cuidado da mulher na prevenção do câncer"
+        }
       ]
     },
     "esb": {
       "nome": "eSB",
-      "base_url": "https://siaps.saude.gov.br/componentes/qualidade/BUCAL",
+      "base_url": "https://siaps.saude.gov.br/transferencia-arquivo",
       "referencias": [
-        { "id": 111, "nome": "1ª Consulta Odontológica", "url": "https://siaps.saude.gov.br/componentes/qualidade/BUCAL/111" },
-        { "id": 112, "nome": "Tratamento Odontológico Concluído", "url": "https://siaps.saude.gov.br/componentes/qualidade/BUCAL/112" },
-        { "id": 113, "nome": "Taxa de Exodontias", "url": "https://siaps.saude.gov.br/componentes/qualidade/BUCAL/113" },
-        { "id": 114, "nome": "Escovação Supervisionada", "url": "https://siaps.saude.gov.br/componentes/qualidade/BUCAL/114" },
-        { "id": 115, "nome": "Procedimentos Odontológicos Preventivos", "url": "https://siaps.saude.gov.br/componentes/qualidade/BUCAL/115" },
-        { "id": 116, "nome": "Tratamento Restaurador Atraumático", "url": "https://siaps.saude.gov.br/componentes/qualidade/BUCAL/116" }
+        {
+          "id": 111,
+          "nome": "1ª Consulta Odontológica",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Primeira consulta odontológica programada"
+        },
+        {
+          "id": 112,
+          "nome": "Tratamento Odontológico Concluído",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Tratamento Odontológico Concluído"
+        },
+        {
+          "id": 113,
+          "nome": "Taxa de Exodontias",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Taxa de exodontias"
+        },
+        {
+          "id": 114,
+          "nome": "Escovação Supervisionada",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Escovação supervisionada"
+        },
+        {
+          "id": 115,
+          "nome": "Procedimentos Odontológicos Preventivos",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Procedimentos odontológicos individuais preventivos"
+        },
+        {
+          "id": 116,
+          "nome": "Tratamento Restaurador Atraumático",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Tratamento Restaurador Atraumático"
+        }
       ]
     },
     "emulti": {
       "nome": "eMulti",
-      "base_url": "https://siaps.saude.gov.br/componentes/qualidade/EMULT",
+      "base_url": "https://siaps.saude.gov.br/transferencia-arquivo",
       "referencias": [
-        { "id": 117, "nome": "Média de Atendimentos da eMulti por Pessoa", "url": "https://siaps.saude.gov.br/componentes/qualidade/EMULT/117" },
-        { "id": 118, "nome": "Ações Interprofissionais da eMulti na APS", "url": "https://siaps.saude.gov.br/componentes/qualidade/EMULT/118" }
+        {
+          "id": 117,
+          "nome": "Média de Atendimentos da eMulti por Pessoa",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Média de atendimentos da eMulti por pessoa"
+        },
+        {
+          "id": 118,
+          "nome": "Ações Interprofissionais da eMulti na APS",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Ações interprofissionais realizadas pela eMulti"
+        }
       ]
     },
     "ecr": {
       "nome": "eCR",
-      "base_url": "https://siaps.saude.gov.br/componentes/qualidade/ECR",
+      "base_url": "https://siaps.saude.gov.br/transferencia-arquivo",
       "referencias": [
-        { "id": 121, "nome": "Mais Acesso", "url": "https://siaps.saude.gov.br/componentes/qualidade/ECR/121" },
-        { "id": 122, "nome": "Gestação", "url": "https://siaps.saude.gov.br/componentes/qualidade/ECR/122" },
-        { "id": 123, "nome": "IST (HIV/Sífilis/Hepatites B e C)", "url": "https://siaps.saude.gov.br/componentes/qualidade/ECR/123" },
-        { "id": 124, "nome": "Tuberculose", "url": "https://siaps.saude.gov.br/componentes/qualidade/ECR/124" }
+        {
+          "id": 121,
+          "nome": "Mais Acesso",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Mais Acesso à eCR"
+        },
+        {
+          "id": 122,
+          "nome": "Gestação",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Cuidado das pessoas gestantes pela eCR"
+        },
+        {
+          "id": 123,
+          "nome": "IST (HIV/Sífilis/Hepatites B e C)",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Rastreio de Infecções Sexualmente Transmissíveis pela eCR"
+        },
+        {
+          "id": 124,
+          "nome": "Tuberculose",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Cuidado da pessoa com Tuberculose pela eCR"
+        }
       ]
     },
     "eapp": {
       "nome": "eAPP",
-      "base_url": "https://siaps.saude.gov.br/componentes/qualidade/eAPP",
+      "base_url": "https://siaps.saude.gov.br/transferencia-arquivo",
       "referencias": [
-        { "id": 125, "nome": "Mais Acesso", "url": "https://siaps.saude.gov.br/componentes/qualidade/eAPP/125" },
-        { "id": 126, "nome": "Gestação", "url": "https://siaps.saude.gov.br/componentes/qualidade/eAPP/126" },
-        { "id": 127, "nome": "Diabetes e/ou Hipertensão", "url": "https://siaps.saude.gov.br/componentes/qualidade/eAPP/127" },
-        { "id": 128, "nome": "IST (HIV/Sífilis/Hepatites B e C)", "url": "https://siaps.saude.gov.br/componentes/qualidade/eAPP/128" },
-        { "id": 129, "nome": "Tuberculose", "url": "https://siaps.saude.gov.br/componentes/qualidade/eAPP/129" },
-        { "id": 130, "nome": "Prevenção do Câncer", "url": "https://siaps.saude.gov.br/componentes/qualidade/eAPP/130" }
+        {
+          "id": 125,
+          "nome": "Mais Acesso",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Mais Acesso à eAPP"
+        },
+        {
+          "id": 126,
+          "nome": "Gestação",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Cuidado na Gestação pela eAPP"
+        },
+        {
+          "id": 127,
+          "nome": "Diabetes e/ou Hipertensão",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Cuidado da pessoa com diabetes e/ou hipertensão pela eAPP"
+        },
+        {
+          "id": 128,
+          "nome": "IST (HIV/Sífilis/Hepatites B e C)",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Rastreio de Infecções Sexualmente Transmissíveis pela eAPP"
+        },
+        {
+          "id": 129,
+          "nome": "Tuberculose",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Cuidado da pessoa com tuberculose pela eAPP"
+        },
+        {
+          "id": 130,
+          "nome": "Prevenção do Câncer",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Cuidado da mulher na prevenção do câncer pelas eAPP"
+        }
       ]
     },
     "esfr": {
       "nome": "eSFR",
-      "base_url": "https://siaps.saude.gov.br/componentes/qualidade/eSFR",
+      "base_url": "https://siaps.saude.gov.br/transferencia-arquivo",
       "referencias": [
-        { "id": 131, "nome": "Mais Acesso", "url": "https://siaps.saude.gov.br/componentes/qualidade/eSFR/131" },
-        { "id": 132, "nome": "Desenvolvimento Infantil", "url": "https://siaps.saude.gov.br/componentes/qualidade/eSFR/132" },
-        { "id": 133, "nome": "Cuidado na Gestação de Puerpério", "url": "https://siaps.saude.gov.br/componentes/qualidade/eSFR/133" },
-        { "id": 134, "nome": "Diabetes", "url": "https://siaps.saude.gov.br/componentes/qualidade/eSFR/134" },
-        { "id": 135, "nome": "Hipertensão", "url": "https://siaps.saude.gov.br/componentes/qualidade/eSFR/135" },
-        { "id": 136, "nome": "Prevenção do Câncer", "url": "https://siaps.saude.gov.br/componentes/qualidade/eSFR/136" }
+        {
+          "id": 131,
+          "nome": "Mais Acesso",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Mais acesso à eSFR"
+        },
+        {
+          "id": 132,
+          "nome": "Desenvolvimento Infantil",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Cuidado no desenvolvimento infantil realizado pela eSFR"
+        },
+        {
+          "id": 133,
+          "nome": "Cuidado na Gestação de Puerpério",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Cuidado na Gestação e Puerpério realizados pela eSFR"
+        },
+        {
+          "id": 134,
+          "nome": "Diabetes",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Cuidado da pessoa com diabetes realizado pela eSFR"
+        },
+        {
+          "id": 135,
+          "nome": "Hipertensão",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Cuidado da pessoa com hipertensão realizado pela eSFR"
+        },
+        {
+          "id": 136,
+          "nome": "Prevenção do Câncer",
+          "url": "https://siaps.saude.gov.br/transferencia-arquivo",
+          "relatorio": "Cuidado da mulher na prevenção do câncer realizado pela eSFR"
+        }
       ]
     }
   },
   "processamento": {
-    "colunas_para_remover": [
-      "TIPO DO ESTABELECIMENTO",
-      "SIGLA DA EQUIPE"
-    ]
+    "colunas_para_remover": []
   },
   "login": {
     "url_login": "https://siaps.saude.gov.br/",
-    "url_pos_login_esperada_contem": "siaps.saude.gov.br"
+    "url_pos_login_esperada_contem": "siaps.saude.gov.br",
+    "url_relatorios": "https://siaps.saude.gov.br/transferencia-arquivo"
   }
 }

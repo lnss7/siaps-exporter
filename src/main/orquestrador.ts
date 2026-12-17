@@ -47,6 +47,7 @@ interface RefComSetor {
   id: number;
   nome: string;
   url: string;
+  relatorio?: string;
   setorChave: string;
   setorNome: string;
 }
@@ -60,6 +61,7 @@ function carregarRefs(refIds: number[]): RefComSetor[] {
         id: ref.id,
         nome: ref.nome,
         url: ref.url,
+        relatorio: ref.relatorio,
         setorChave: chave,
         setorNome: setor.nome,
       });
@@ -217,34 +219,46 @@ export async function executarExportacao(
             pastaDestino,
             debug: true,
           });
-          const csvPath = arquivos[0];
-          if (!csvPath) throw new Error('Scraper não retornou caminho do CSV');
+          if (arquivos.length === 0) throw new Error('Scraper não retornou caminho do CSV');
 
-          // === FASE 2: processar ===
-          faseAtual = 'processar';
-          job.status = 'processando';
-          enviarProgresso(i);
-          console.log(`[orq] 🧹 processando ${csvPath}`);
-          const limpo = limparCsv(csvPath);
+          // Indicadores de gestação vêm em 2 arquivos ("total" e "com desfecho"):
+          // cada um vira uma aba ("Out-26" e "Out-26 com desfecho").
+          let resultado: Awaited<ReturnType<typeof uploadResultado>> | undefined;
+          for (const csvPath of arquivos) {
+            const nomeAba = /-com-desfecho\.csv$/.test(csvPath)
+              ? `${mes.label} com desfecho`
+              : /-parte-(\d+)\.csv$/.test(csvPath)
+                ? `${mes.label} parte ${csvPath.match(/-parte-(\d+)\.csv$/)![1]}`
+                : mes.label;
 
-          // === FASE 3: enviar ===
-          faseAtual = 'enviar';
-          job.status = 'enviando';
-          enviarProgresso(i);
-          console.log(`[orq] ☁️  enviando pro Drive`);
-          const resultado = await uploadResultado(oauth, {
-            setorNome: ref.setorNome,
-            refNome: ref.nome,
-            mesLabel: mes.label,
-            dados: { colunas: limpo.colunas, linhas: limpo.linhas },
-          });
+            // === FASE 2: processar ===
+            faseAtual = 'processar';
+            job.status = 'processando';
+            enviarProgresso(i);
+            console.log(`[orq] 🧹 processando ${csvPath}`);
+            const limpo = limparCsv(csvPath);
 
-          // Upload OK — apaga o CSV local. Os dados já estão no Drive.
-          try {
-            if (fs.existsSync(csvPath)) fs.unlinkSync(csvPath);
-          } catch (err) {
-            console.warn(`[orq] ⚠️  Falha ao apagar ${csvPath}:`, (err as Error).message);
+            // === FASE 3: enviar ===
+            faseAtual = 'enviar';
+            job.status = 'enviando';
+            enviarProgresso(i);
+            console.log(`[orq] ☁️  enviando pro Drive (aba "${nomeAba}")`);
+            const enviado = await uploadResultado(oauth, {
+              setorNome: ref.setorNome,
+              refNome: ref.nome,
+              mesLabel: nomeAba,
+              dados: { colunas: limpo.colunas, linhas: limpo.linhas },
+            });
+            resultado ??= enviado;
+
+            // Upload OK — apaga o CSV local. Os dados já estão no Drive.
+            try {
+              if (fs.existsSync(csvPath)) fs.unlinkSync(csvPath);
+            } catch (err) {
+              console.warn(`[orq] ⚠️  Falha ao apagar ${csvPath}:`, (err as Error).message);
+            }
           }
+          if (!resultado) throw new Error('Nenhum arquivo enviado');
 
           job.status = 'concluido';
           job.sheetUrl = resultado.url;

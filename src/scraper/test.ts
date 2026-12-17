@@ -19,19 +19,11 @@ import * as fs from 'fs';
 import { abrirBrowser } from './browser';
 import { garantirLogin } from './login';
 import { baixarIndicador, Ref, Mes } from './download';
+import { gerarMesesDisponiveis } from '../shared/meses';
 
 const CONFIG_PATH = path.join(__dirname, '../../config/refs.json');
 
-const MESES_DISPONIVEIS: Record<string, Mes> = {
-  'Jul-25': { label: 'Jul-25', ano: 2025, indice: 7 },
-  'Ago-25': { label: 'Ago-25', ano: 2025, indice: 8 },
-  'Set-25': { label: 'Set-25', ano: 2025, indice: 9 },
-  'Out-25': { label: 'Out-25', ano: 2025, indice: 10 },
-  'Nov-25': { label: 'Nov-25', ano: 2025, indice: 11 },
-  'Dez-25': { label: 'Dez-25', ano: 2025, indice: 12 },
-  'Jan-26': { label: 'Jan-26', ano: 2026, indice: 1 },
-  'Fev-26': { label: 'Fev-26', ano: 2026, indice: 2 },
-};
+const MESES_DISPONIVEIS: Record<string, Mes> = gerarMesesDisponiveis();
 
 function buscarRef(id: number): Ref {
   const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf-8'));

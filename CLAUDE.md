@@ -11,8 +11,8 @@ App Electron para Windows. Baixa relatórios do SIAPS com Playwright, limpa o CS
 3. `src/main/orquestrador.ts`: monta um job por referência e mês, e roda em sequência: baixar, processar, enviar.
 4. `src/scraper/browser.ts`: abre o Chrome instalado, com perfil persistente.
 5. `src/scraper/login.ts`: espera a pessoa logar e chegar à URL alvo (até 10 minutos).
-6. `src/scraper/download.ts`: seleciona o mês, aplica o filtro e baixa o CSV.
-7. `src/processor/cleanCsv.ts`: pula os metadados do topo e remove as colunas listadas em `config/refs.json`.
+6. `src/scraper/download.ts`: escolhe o indicador e o mês na aba de relatórios e baixa o CSV.
+7. `src/processor/cleanCsv.ts`: tira o cabeçalho e o rodapé do SIAPS e limpa os valores.
 8. `src/sheets/`: uma pasta por setor, uma planilha por referência, uma aba por mês. Aba existente é sobrescrita.
 
 `src/scraper/descobrirMeses.ts` é separado: lê no site os meses disponíveis quando a pessoa clica em "Atualizar lista".
@@ -39,8 +39,13 @@ App Electron para Windows. Baixa relatórios do SIAPS com Playwright, limpa o CS
 - A senha do SIAPS não é guardada. O login é sempre feito pela própria pessoa.
 - **Enviar uma tag `v*.*.*` publica uma versão e atualiza o app da usuária automaticamente.** Só com autorização explícita do Lucas.
 
-## Problemas conhecidos no fluxo antigo
+## Aba do SIAPS usada (desde a 0.1.6)
 
-- `download.ts` assume que só existem 2025 e 2026 (`anoTab`) e que 2026 vem aberto (`anoAtivo`). Em 2027 pode baixar o mês errado.
-- `esperarLoadingSumir` guarda na página o instante em que o loading sumiu. Se o loading ainda não apareceu depois de um clique, a espera pode terminar cedo demais e baixar o filtro anterior.
-- Nada confere se o CSV baixado é do mês e do indicador pedidos.
+- Página única: `https://siaps.saude.gov.br/transferencia-arquivo` (card "Transferência de Arquivos", botão "Acessar Relatórios"), bloco "Monitoramento".
+- Cada referência de `config/refs.json` tem `relatorio`: o texto exato da opção no dropdown "Relatórios".
+- Mês: painel de competência com uma aba por ano; só um mês marcado por vez. Clicar num mês já marcado desmarca.
+- "Baixar Monitoramento" e depois ".csv": o arquivo é montado no navegador. Indicadores de gestação geram 2 arquivos ("total" e "com desfecho"), que viram 2 abas.
+- A API do SIAPS corta consultas em 30s e o site vai para `/error/404`. `download.ts` tenta de novo até 3 vezes.
+- Cada CSV é conferido pelo cabeçalho ("Competência selecionada", "Indicador selecionado").
+- A planilha guarda a tabela inteira, sem remover colunas nem equipes (pedido da usuária). Sai só o cabeçalho e o rodapé do SIAPS.
+- Em eSB, eCR e eAPP o cabeçalho tem uma coluna a mais que os dados; `cleanCsv.ts` encaixa os valores pela direita.

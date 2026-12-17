@@ -29,7 +29,7 @@ const pagina = `<!doctype html>
       body: JSON.stringify({ pessoa: { cpf: '${token}' }, mes: 12 })
     });
     await resposta.json();
-    setTimeout(() => { overlay.style.display = 'none'; }, 250);
+    setTimeout(() => { overlay.style.display = 'none'; }, 1200);
   };
 </script>`;
 
@@ -90,7 +90,7 @@ async function testar() {
     assert.deepEqual(await readdir(raiz), ['perfil']);
 
     const pasta = criarPastaGravacao(raizGravacoes);
-    const gravacao = await iniciarGravacao(contexto, pasta, 400);
+    const gravacao = await iniciarGravacao(contexto, pasta, 400, { codigo: true, printPorClique: true });
     assert.deepEqual(await lerEventos(pasta, 'cliques'), []);
     assert.deepEqual(await lerEventos(pasta, 'rede'), []);
     await gravacao.iniciarTake('consultar-e-baixar');

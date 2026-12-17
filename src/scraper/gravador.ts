@@ -134,9 +134,8 @@ function instalarCaptura({ binding, instalacao, senha }: { binding: string; inst
   }
 
   let desde: number | null = null;
-  new MutationObserver(observar).observe(document, { subtree: true, childList: true, attributes: true });
-  // Transições CSS podem mudar a visibilidade sem mutar o DOM.
-  window.setInterval(observar, 100);
+  // Só um timer leve: observar cada mutação do DOM deixava o SIAPS (Angular) lento.
+  window.setInterval(observar, 500);
   observar();
 }
 
@@ -167,7 +166,19 @@ type ContextoCodegen = BrowserContext & {
   _disableRecorder(): Promise<void>;
 };
 
-export async function iniciarGravacao(contexto: BrowserContext, diretorio: string, atrasoTelaMs = 1500) {
+export interface OpcoesGravacao {
+  /** Gera codigo.ts com o gravador do Playwright. Pesa no navegador: desligado por padrão. */
+  codigo?: boolean;
+  /** Print a cada clique. Pesa no navegador: por padrão só no ENTER e no início de cada trecho. */
+  printPorClique?: boolean;
+}
+
+export async function iniciarGravacao(
+  contexto: BrowserContext,
+  diretorio: string,
+  atrasoTelaMs = 1500,
+  { codigo: gerarCodigo = false, printPorClique = false }: OpcoesGravacao = {},
+) {
   const pasta = resolve(diretorio);
   const telas = join(pasta, 'telas');
   const pastaDownloads = join(pasta, 'downloads');
@@ -210,7 +221,7 @@ export async function iniciarGravacao(contexto: BrowserContext, diretorio: strin
     return limpa;
   };
   const proximaTela = () => String(++numeroTela).padStart(3, '0');
-  const enfileirarTela = (pagina: Page, id: string) => {
+  const enfileirarTela = (pagina: Page, id: string, comPrint = printPorClique) => {
     filaTelas = filaTelas.then(async () => {
       const salvarHtml = async (quadro: ReturnType<Page['mainFrame']>, nome: string) => {
         const html = await quadro.content();
@@ -228,10 +239,12 @@ export async function iniciarGravacao(contexto: BrowserContext, diretorio: strin
         await salvarHtml(quadro, `${id}-iframe-${indice + 1}`)
           .catch(erro => avisar(`salvar iframe da tela ${id}`, erro));
       }
-      await pagina.screenshot({
-        path: join(telas, `${id}.png`), timeout: 5000,
-        style: `${seletorSenha} { visibility: hidden !important; }`,
-      });
+      if (comPrint) {
+        await pagina.screenshot({
+          path: join(telas, `${id}.png`), timeout: 5000,
+          style: `${seletorSenha} { visibility: hidden !important; }`,
+        });
+      }
       contagens.telas++;
     }).catch(erro => avisar(`salvar tela ${id}`, erro));
     return filaTelas;
@@ -388,7 +401,7 @@ export async function iniciarGravacao(contexto: BrowserContext, diretorio: strin
       avisar('salvar código gerado', erro);
     }
   }
-  try {
+  if (gerarCodigo) try {
     await codegen._enableRecorder({
       language: 'javascript', mode: 'recording', recorderMode: 'api',
       outputFile: arquivoCodigo, handleSIGINT: false,
@@ -443,7 +456,7 @@ export async function iniciarGravacao(contexto: BrowserContext, diretorio: strin
         ? ultimaPagina : contexto.pages().at(-1);
       if (!pagina) return;
       dispararTela(pagina);
-      return enfileirarTela(pagina, proximaTela());
+      return enfileirarTela(pagina, proximaTela(), true);
     },
     finalizar,
   };

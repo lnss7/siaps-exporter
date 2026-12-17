@@ -8,6 +8,8 @@ export interface Ref {
   id: number;
   nome: string;
   url: string;
+  /** Texto exato da opção no dropdown "Relatórios" do SIAPS. */
+  relatorio?: string;
 }
 
 export interface Setor {
