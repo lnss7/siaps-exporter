@@ -3,7 +3,14 @@
  * Expõe window.api com os métodos disponíveis no React.
  */
 import { contextBridge, ipcRenderer } from 'electron';
-import type { ScrapeOptions, ProgressEvent, DoneEvent, Mes, DeviceCodeEvent } from '../shared/types';
+import type {
+  ScrapeOptions,
+  ProgressEvent,
+  DoneEvent,
+  Mes,
+  DeviceCodeEvent,
+  EstadoAtualizacao,
+} from '../shared/types';
 
 export interface InfoUsuario {
   email: string;
@@ -48,6 +55,15 @@ const api = {
     const listener = (_e: unknown, evt: DoneEvent) => cb(evt);
     ipcRenderer.on('scrape:concluido', listener);
     return () => ipcRenderer.removeListener('scrape:concluido', listener);
+  },
+
+  obterEstadoAtualizacao: (): Promise<EstadoAtualizacao> =>
+    ipcRenderer.invoke('update:obter-estado'),
+  instalarAtualizacao: (): Promise<void> => ipcRenderer.invoke('update:instalar'),
+  onEstadoAtualizacao: (cb: (evt: EstadoAtualizacao) => void) => {
+    const listener = (_e: unknown, evt: EstadoAtualizacao) => cb(evt);
+    ipcRenderer.on('update:estado', listener);
+    return () => ipcRenderer.removeListener('update:estado', listener);
   },
 
   // Disparado quando o Device Flow precisa que a usuária digite um código

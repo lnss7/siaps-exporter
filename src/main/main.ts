@@ -2,10 +2,10 @@
  * MAIN — processo principal do Electron.
  * Cria a janela e registra os handlers IPC.
  */
-import { app, BrowserWindow, ipcMain, shell, Notification, session } from 'electron';
+import { app, BrowserWindow, ipcMain, shell, session } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
-import type { ScrapeOptions } from '../shared/types';
+import type { EstadoAtualizacao, ScrapeOptions } from '../shared/types';
 import { executarExportacao, solicitarCancelamento } from './orquestrador';
 import { obterClienteOAuth, obterInfoUsuario, deslogar } from '../sheets/auth';
 import { abrirBrowser, minimizarJanela, restaurarJanela } from '../scraper/browser';
@@ -109,6 +109,17 @@ async function detectarESetarProxy(): Promise<void> {
   }
 }
 
+// Estado da atualização. Fica guardado aqui porque a verificação pode terminar
+// antes da tela carregar; a tela pede o estado atual ao abrir.
+let estadoAtualizacao: EstadoAtualizacao = { fase: 'nenhuma' };
+
+function definirEstadoAtualizacao(estado: EstadoAtualizacao): void {
+  estadoAtualizacao = estado;
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('update:estado', estado);
+  }
+}
+
 /**
  * Configura o auto-update via GitHub Releases.
  * Roda só em produção (app empacotado). Em dev, electron-updater não funciona
@@ -116,44 +127,49 @@ async function detectarESetarProxy(): Promise<void> {
  *
  * Fluxo:
  *  - App abre → consulta `latest.yml` no GitHub Releases
- *  - Se versão remota > local: baixa em background, sem interromper o uso
- *  - Quando o app for fechado: instala automaticamente; próxima abertura tem a nova versão
+ *  - Se versão remota > local: a tela mostra "Nova atualização disponível"
+ *  - "Atualizar agora": baixa com barra de progresso, fecha, instala em
+ *    silêncio e reabre o app já na versão nova
+ *  - Se a pessoa escolher "Depois": nada é baixado agora
  *
  * Erros são logados mas não interrompem o app — atualização é "bom ter", não crítica.
  */
 function inicializarAutoUpdate(): void {
-  autoUpdater.autoDownload = true;
+  autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = true;
 
   autoUpdater.on('checking-for-update', () => {
     console.log('[updater] 🔍 Procurando atualização...');
   });
   autoUpdater.on('update-available', (info) => {
-    console.log(`[updater] ⬇️  Nova versão ${info.version} disponível, baixando...`);
+    console.log(`[updater] ⬇️  Nova versão ${info.version} disponível.`);
+    definirEstadoAtualizacao({ fase: 'disponivel', versao: info.version });
   });
   autoUpdater.on('update-not-available', () => {
     console.log('[updater] ✅ Já está na versão mais recente.');
   });
   autoUpdater.on('download-progress', (p) => {
     console.log(`[updater] 📦 ${p.percent.toFixed(0)}% baixado (${(p.bytesPerSecond / 1024).toFixed(0)} KB/s)`);
-  });
-  autoUpdater.on('update-downloaded', (info) => {
-    console.log(`[updater] ✅ Versão ${info.version} pronta. Será instalada ao fechar o app.`);
-    // Notifica discretamente — instalação acontece sozinha no próximo fechamento
-    if (Notification.isSupported() && mainWindow && !mainWindow.isDestroyed()) {
-      try {
-        new Notification({
-          title: '✨ Atualização disponível',
-          body: `Versão ${info.version} foi baixada. Será aplicada quando você fechar o app.`,
-          silent: true,
-        }).show();
-      } catch {
-        /* silent */
-      }
+    if (estadoAtualizacao.fase === 'baixando') {
+      definirEstadoAtualizacao({ ...estadoAtualizacao, percentual: p.percent });
     }
   });
+  autoUpdater.on('update-downloaded', (info) => {
+    console.log(`[updater] ✅ Versão ${info.version} baixada. Instalando e reabrindo...`);
+    definirEstadoAtualizacao({ fase: 'instalando', versao: info.version });
+    // Pequena pausa pra tela mostrar "Instalando..." antes de fechar.
+    // isSilent=true: instala sem o assistente; isForceRunAfter=true: reabre o app.
+    setTimeout(() => autoUpdater.quitAndInstall(true, true), 1500);
+  });
   autoUpdater.on('error', (err) => {
-    console.warn('[updater] ⚠️  Falha ao verificar atualização (não crítico):', err.message);
+    console.warn('[updater] ⚠️  Falha na atualização (não crítico):', err.message);
+    if (estadoAtualizacao.fase === 'baixando') {
+      definirEstadoAtualizacao({
+        fase: 'erro',
+        versao: estadoAtualizacao.versao,
+        mensagem: 'Não foi possível baixar a atualização. Confira a internet e tente de novo.',
+      });
+    }
   });
 
   // Dispara a primeira verificação. Não bloqueia o boot do app.
@@ -170,6 +186,30 @@ function registrarHandlers() {
   ipcMain.handle('config:listar-refs', () => {
     const configPath = path.join(__dirname, '../../config/refs.json');
     return JSON.parse(fs.readFileSync(configPath, 'utf-8'));
+  });
+
+  ipcMain.handle('update:obter-estado', () => estadoAtualizacao);
+
+  ipcMain.handle('update:instalar', async () => {
+    if (scrapeEmAndamento) {
+      throw new Error('Espere a exportação terminar para atualizar.');
+    }
+    const atual = estadoAtualizacao;
+    if (atual.fase !== 'disponivel' && atual.fase !== 'erro') return;
+    definirEstadoAtualizacao({ fase: 'baixando', versao: atual.versao, percentual: 0 });
+    try {
+      await autoUpdater.downloadUpdate();
+    } catch (err) {
+      // O evento 'error' também costuma disparar; aqui garante o estado de erro.
+      console.warn('[updater] ⚠️  downloadUpdate falhou:', (err as Error).message);
+      if (estadoAtualizacao.fase === 'baixando') {
+        definirEstadoAtualizacao({
+          fase: 'erro',
+          versao: atual.versao,
+          mensagem: 'Não foi possível baixar a atualização. Confira a internet e tente de novo.',
+        });
+      }
+    }
   });
 
   ipcMain.handle('app:abrir-url', (_evt, url: string) => {

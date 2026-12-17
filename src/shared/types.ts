@@ -57,6 +57,14 @@ export interface DoneEvent {
  * Emitido quando o Device Flow do Google entrega o código pra usuária digitar
  * em google.com/device. A UI mostra esse código + URL e fica em "aguardando".
  */
+/** Estado da atualização do app, enviado do main pra tela. */
+export type EstadoAtualizacao =
+  | { fase: 'nenhuma' }
+  | { fase: 'disponivel'; versao: string }
+  | { fase: 'baixando'; versao: string; percentual: number }
+  | { fase: 'instalando'; versao: string }
+  | { fase: 'erro'; versao: string; mensagem: string };
+
 export interface DeviceCodeEvent {
   userCode: string;
   verificationUrl: string;

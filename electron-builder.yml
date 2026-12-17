@@ -36,9 +36,9 @@ win:
     - target: nsis
       arch:
         - x64
-  # Sem ícone custom: usa o padrão do Electron. Se quiser logo,
-  # adicione build/icon.ico (256x256 mínimo) e descomente:
-  # icon: build/icon.ico
+  # Ícone do app, do instalador e do atalho na área de trabalho.
+  # Gerado a partir de src/renderer/assets/logo.svg (mesmo desenho).
+  icon: build/icon.ico
 
 # Instalador NSIS — UI tradicional de Windows "Next > Next > Install".
 nsis:

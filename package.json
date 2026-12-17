@@ -1,6 +1,6 @@
 {
   "name": "siaps-exporter",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Automação de download de planilhas do SIAPS pro Google Sheets",
   "main": "out/main/main.js",
   "author": "Lucas Simao",
@@ -8,7 +8,8 @@
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
-    "dist": "electron-vite build && electron-builder --win --publish=never",
+    "dev:web": "vite --config vite.web.config.ts --open",
+    "dist":"electron-vite build && electron-builder --win --publish=never",
     "dist:publish": "electron-vite build && electron-builder --win --publish=always",
     "test:scraper": "tsx src/scraper/test.ts",
     "test:processor": "tsx src/processor/test.ts",

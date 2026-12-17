@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="SIAPS Exporter">
+  <rect width="1024" height="1024" rx="200" fill="#151515"/>
+  <path fill="#EEF270" d="M221 245H400Q428 245 441 262L481 318Q495 335 515 335H802Q859 335 859 392V721Q859 778 802 778H221Q164 778 164 721V302Q164 245 221 245Z"/>
+  <rect x="331" y="441" width="84" height="238" rx="20" fill="#151515"/>
+  <rect x="255" y="517" width="237" height="85" rx="20" fill="#151515"/>
+  <rect x="577" y="460" width="191" height="32" rx="16" fill="#151515"/>
+  <rect x="577" y="544" width="191" height="32" rx="16" fill="#151515"/>
+  <rect x="577" y="627" width="191" height="32" rx="16" fill="#151515"/>
+</svg>

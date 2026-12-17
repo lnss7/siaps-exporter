@@ -46,7 +46,7 @@ export function ActionPanel({ refsCount, mesesCount, onExportar }: Props) {
               width: 160,
               height: 160,
               borderRadius: '50%',
-              background: (t) => alpha(t.palette.common.white, 0.08),
+              background: (t) => alpha(t.palette.secondary.main, 0.22),
             }}
           />
           <Box
@@ -57,7 +57,7 @@ export function ActionPanel({ refsCount, mesesCount, onExportar }: Props) {
               width: 80,
               height: 80,
               borderRadius: '50%',
-              background: (t) => alpha(t.palette.common.white, 0.06),
+              background: (t) => alpha(t.palette.secondary.main, 0.14),
             }}
           />
 

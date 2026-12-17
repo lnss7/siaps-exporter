@@ -38,7 +38,7 @@ export function RefsSelector({ setores, selecionadas, onChange }: Props) {
   };
 
   return (
-    <Stack spacing={1.5}>
+    <Stack spacing={1.5} useFlexGap>
       {setores.map((setor) => {
         const meta = metaSetor(setor.chave);
         const Icone = meta.Icone;
@@ -79,15 +79,16 @@ export function RefsSelector({ setores, selecionadas, onChange }: Props) {
                   sx={{
                     width: 44,
                     height: 44,
-                    borderRadius: 2,
+                    borderRadius: '14px',
                     display: 'grid',
                     placeItems: 'center',
-                    backgroundColor: alpha(meta.cor, 0.12),
+                    backgroundColor: algoMarcado ? meta.corClara : alpha(meta.corClara, 0.35),
                     color: meta.cor,
                     flexShrink: 0,
+                    transition: 'background-color 0.15s',
                   }}
                 >
-                  <Icone />
+                  <Icone sx={{ fontSize: 22 }} />
                 </Box>
                 <Box sx={{ minWidth: 0 }}>
                   <Typography variant="subtitle1" fontWeight={700} lineHeight={1.2}>
@@ -181,12 +182,6 @@ export function RefsSelector({ setores, selecionadas, onChange }: Props) {
                       <Box sx={{ minWidth: 0, flexGrow: 1 }}>
                         <Typography variant="body2" fontWeight={600} noWrap>
                           {ref.nome}
-                        </Typography>
-                        <Typography
-                          variant="caption"
-                          sx={{ color: 'text.secondary', fontFamily: 'monospace' }}
-                        >
-                          #{ref.id}
                         </Typography>
                       </Box>
                     </Button>

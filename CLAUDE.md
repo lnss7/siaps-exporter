@@ -24,6 +24,7 @@ App Electron para Windows. Baixa relatórios do SIAPS com Playwright, limpa o CS
 | Comando | Uso |
 |---|---|
 | `npm run dev` | app completo em desenvolvimento |
+| `npm run dev:web` | só a interface no navegador, com dados falsos (`src/renderer/mockApi.ts`); `?atualizacao` e `?erro` na URL simulam esses estados. No Mac, o `npm run dev` não abre porque o macOS bloqueia o Electron 31 |
 | `npm run type-check` | checagem de tipos |
 | `npm run build` | build sem instalador |
 | `npm run gravar` | grava um fluxo do SIAPS (precisa do login) |

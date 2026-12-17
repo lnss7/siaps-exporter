@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
-  AppBar,
   Box,
   Button,
   Card,
@@ -13,20 +12,15 @@ import {
   Fade,
   Skeleton,
   Stack,
-  Step,
-  StepLabel,
-  Stepper,
-  Toolbar,
   Tooltip,
   Typography,
   alpha,
 } from '@mui/material';
-import HealthAndSafetyIcon from '@mui/icons-material/HealthAndSafetyRounded';
+import logo from './assets/logo.svg';
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import GoogleIcon from '@mui/icons-material/Google';
-import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
 import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
 import PhoneIphoneRoundedIcon from '@mui/icons-material/PhoneIphoneRounded';
@@ -35,6 +29,8 @@ import { MesesSelector } from './components/MesesSelector';
 import { ActionPanel } from './components/ActionPanel';
 import { ProgressView } from './components/ProgressView';
 import { ResultView } from './components/ResultView';
+import { AtualizacaoDialog } from './components/AtualizacaoDialog';
+import { BarraLateral } from './components/BarraLateral';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import { gerarMesesDisponiveis } from '../shared/meses';
 import { mensagemAmigavel, removerPrefixoIpc } from '../shared/erros';
@@ -333,7 +329,7 @@ export default function App() {
                   position: 'relative',
                   transition: 'all 0.15s',
                   '&:hover': {
-                    backgroundColor: (t) => alpha(t.palette.primary.main, 0.12),
+                    backgroundColor: (t) => alpha(t.palette.secondary.main, 0.35),
                   },
                 }}
               >
@@ -374,7 +370,7 @@ export default function App() {
           alignItems: 'center',
           justifyContent: 'center',
           background: (t) => `
-            radial-gradient(ellipse 80% 50% at 50% -20%, ${alpha(t.palette.primary.main, 0.12)}, transparent),
+            radial-gradient(ellipse 80% 50% at 50% -20%, ${alpha(t.palette.secondary.main, 0.35)}, transparent),
             radial-gradient(ellipse 60% 40% at 100% 100%, ${alpha(t.palette.secondary.main, 0.06)}, transparent),
             ${t.palette.background.default}
           `,
@@ -391,22 +387,11 @@ export default function App() {
         >
           <CardContent sx={{ py: 5, px: 4 }}>
             <Box
-              sx={{
-                width: 56,
-                height: 56,
-                borderRadius: 3,
-                display: 'grid',
-                placeItems: 'center',
-                mx: 'auto',
-                mb: 3,
-                background: (t) =>
-                  `linear-gradient(135deg, ${t.palette.primary.main}, ${t.palette.primary.dark})`,
-                color: '#fff',
-                boxShadow: (t) => `0 8px 24px -6px ${alpha(t.palette.primary.main, 0.5)}`,
-              }}
-            >
-              <HealthAndSafetyIcon sx={{ fontSize: 30 }} />
-            </Box>
+              component="img"
+              src={logo}
+              alt=""
+              sx={{ width: 72, height: 72, display: 'block', mx: 'auto', mb: 3 }}
+            />
             <Typography variant="h4" fontWeight={800} letterSpacing="-0.03em" sx={{ mb: 1 }}>
               SIAPS Exporter
             </Typography>
@@ -433,6 +418,7 @@ export default function App() {
         </Card>
       </Box>
       {modalDeviceCode}
+      <AtualizacaoDialog />
       </>
     );
   }
@@ -443,112 +429,23 @@ export default function App() {
       sx={{
         height: '100vh',
         display: 'flex',
-        flexDirection: 'column',
+        gap: 2.5,
+        p: 2.5,
         overflow: 'hidden',
-        background: (t) => `
-          radial-gradient(ellipse 80% 50% at 50% -20%, ${alpha(t.palette.primary.main, 0.12)}, transparent),
-          radial-gradient(ellipse 60% 40% at 100% 100%, ${alpha(t.palette.secondary.main, 0.06)}, transparent),
-          ${t.palette.background.default}
-        `,
+        bgcolor: 'background.default',
       }}
     >
-      <AppBar
-        position="static"
-        elevation={0}
-        sx={{
-          backgroundColor: 'transparent',
-          color: 'text.primary',
-          backdropFilter: 'blur(8px)',
-          backgroundImage: (t) =>
-            `linear-gradient(to bottom, ${alpha(t.palette.background.paper, 0.4)}, transparent)`,
-        }}
-      >
-        <Toolbar sx={{ minHeight: 72, pt: 2.5, pb: 1 }}>
-          <Stack direction="row" alignItems="center" spacing={1.5} sx={{ flexGrow: 1 }}>
-            <Box
-              sx={{
-                width: 40,
-                height: 40,
-                borderRadius: 2.5,
-                display: 'grid',
-                placeItems: 'center',
-                background: (t) =>
-                  `linear-gradient(135deg, ${t.palette.primary.main}, ${t.palette.primary.dark})`,
-                color: '#fff',
-                boxShadow: (t) => `0 6px 20px -6px ${alpha(t.palette.primary.main, 0.5)}`,
-              }}
-            >
-              <HealthAndSafetyIcon />
-            </Box>
-            <Box>
-              <Typography variant="subtitle1" fontWeight={800} lineHeight={1.1} letterSpacing="-0.01em">
-                SIAPS Exporter
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Indicadores de saúde · Google Sheets
-              </Typography>
-            </Box>
-          </Stack>
+      <BarraLateral
+        passos={PASSOS}
+        passoAtivo={passoAtivo}
+        nome={usuario.nome}
+        email={usuario.email}
+        onSair={handleDeslogar}
+      />
 
-          <Box sx={{ minWidth: 360 }}>
-            <Stepper activeStep={passoAtivo} alternativeLabel sx={{ '& .MuiStepLabel-label': { mt: 0.5, fontSize: 12 } }}>
-              {PASSOS.map(({ label, Icone }, idx) => (
-                <Step key={label}>
-                  <StepLabel
-                    StepIconComponent={() => (
-                      <Box
-                        sx={{
-                          width: 28,
-                          height: 28,
-                          borderRadius: '50%',
-                          display: 'grid',
-                          placeItems: 'center',
-                          backgroundColor: (t) =>
-                            idx === passoAtivo
-                              ? t.palette.primary.main
-                              : idx < passoAtivo
-                                ? t.palette.success.main
-                                : alpha(t.palette.text.primary, 0.08),
-                          color: idx <= passoAtivo ? '#fff' : 'text.disabled',
-                          transition: 'all 0.2s',
-                          boxShadow: (t) =>
-                            idx === passoAtivo
-                              ? `0 0 0 4px ${alpha(t.palette.primary.main, 0.15)}`
-                              : 'none',
-                        }}
-                      >
-                        <Icone sx={{ fontSize: 16 }} />
-                      </Box>
-                    )}
-                  >
-                    {label}
-                  </StepLabel>
-                </Step>
-              ))}
-            </Stepper>
-          </Box>
-
-          <Button
-            size="small"
-            color="inherit"
-            startIcon={<LogoutRoundedIcon sx={{ fontSize: 16 }} />}
-            onClick={handleDeslogar}
-            sx={{
-              ml: 2,
-              fontSize: 12,
-              color: 'text.secondary',
-              textTransform: 'none',
-              '&:hover': { color: 'error.main' },
-            }}
-          >
-            {usuario.email}
-          </Button>
-        </Toolbar>
-      </AppBar>
-
-      <Box sx={{ flexGrow: 1, overflowY: 'auto' }}>
+      <Box sx={{ flexGrow: 1, overflowY: 'auto', borderRadius: '28px' }}>
         {modo === 'setup' && (
-          <Container maxWidth="xl" sx={{ py: 4 }}>
+          <Container maxWidth="xl" sx={{ py: 2 }}>
             {carregando ? (
               <Fade in timeout={300}>
                 <Box>
@@ -704,6 +601,7 @@ export default function App() {
       </Box>
     </Box>
     {modalDeviceCode}
+    <AtualizacaoDialog />
     </>
   );
 }
@@ -737,11 +635,13 @@ function SecaoCard({
           <Stack direction="row" alignItems="baseline" spacing={1.5}>
             <Typography
               sx={{
-                fontFamily: 'monospace',
-                fontWeight: 700,
+                fontWeight: 600,
                 color: 'primary.main',
-                fontSize: 14,
-                letterSpacing: 1,
+                bgcolor: 'secondary.main',
+                fontSize: 13,
+                px: 1.25,
+                py: 0.25,
+                borderRadius: '999px',
               }}
             >
               {passo}
